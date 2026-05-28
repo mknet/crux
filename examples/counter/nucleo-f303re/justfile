@@ -45,13 +45,56 @@ deploy: build
 serial-debug:
     python3 "{{justfile_directory()}}/scripts/capture_serial_debug.py"
 
-# Seriell-Monitor (115200, ST-LINK VCP) – Port ggf. anpassen
+# Seriell-Monitor (115200, ST-LINK VCP). Beenden: quit + Enter oder `just serial-stop`.
 serial:
     #!/usr/bin/env bash
+    set -e
     PORT=$(ls /dev/tty.usbmodem* 2>/dev/null | head -1)
     if [ -z "$PORT" ]; then
       echo "Kein /dev/tty.usbmodem* gefunden. Board per USB verbinden."
       exit 1
     fi
-    echo "Öffne $PORT (115200) – Ctrl-A K zum Beenden (screen)"
-    screen "$PORT" 115200
+    if ! python3 -c "import serial" 2>/dev/null; then
+      echo "pyserial fehlt: pip install pyserial"
+      exit 1
+    fi
+    if lsof -t "$PORT" >/dev/null 2>&1; then
+      echo "Port $PORT ist belegt:"
+      lsof "$PORT" 2>/dev/null || true
+      echo ""
+      echo "Freigeben:  just serial-stop"
+      echo "Oder:       just serial-force  (stoppt und startet neu)"
+      exit 1
+    fi
+    exec python3 "{{justfile_directory()}}/scripts/serial_monitor.py"
+
+# Port freigeben (miniterm, screen, IDE, capture_serial_debug, …)
+serial-stop:
+    #!/usr/bin/env bash
+    set +e
+    stopped=0
+    for port in /dev/tty.usbmodem*; do
+      [ -e "$port" ] || continue
+      pids=$(lsof -t "$port" 2>/dev/null)
+      if [ -n "$pids" ]; then
+        echo "Beende Prozesse auf $port:"
+        lsof "$port" 2>/dev/null
+        kill $pids 2>/dev/null
+        sleep 0.2
+        kill -9 $pids 2>/dev/null
+        stopped=1
+      fi
+    done
+    pkill -f "serial.tools.miniterm" 2>/dev/null && stopped=1
+    pkill -f "serial_monitor.py" 2>/dev/null && stopped=1
+    pkill -f "screen .*tty\\.usbmodem" 2>/dev/null && stopped=1
+    pkill -f "capture_serial_debug" 2>/dev/null && stopped=1
+    if [ "$stopped" = 1 ]; then
+      sleep 0.3
+      echo "Port freigegeben."
+    else
+      echo "Kein Prozess auf tty.usbmodem* gefunden."
+    fi
+
+# Belegten Port freigeben und Monitor starten
+serial-force: serial-stop serial

@@ -26,9 +26,11 @@ Baut per Docker (Repo-Root wird gemountet wegen `shared` / `crux_core`) und schr
 
 ```bash
 just serial
-# oder manuell:
-# screen /dev/tty.usbmodem* 115200
+# Beenden: quit + Enter, oder: just serial-stop
+# Port belegt (Resource busy): just serial-stop  oder  just serial-force
 ```
+
+Voraussetzung: `pip install pyserial` (für `miniterm`).
 
 Nach dem Start erscheinen Banner und `Count is: …` bei jedem Update.
 
@@ -43,7 +45,7 @@ Nach dem Start erscheinen Banner und `Count is: …` bei jedem Update.
 
 ### LED LD2 (grün, PA5)
 
-Leuchtet, wenn der Zähler **ungerade** ist (nach jedem `Render`-Effect).
+Leuchtet, wenn der Zähler **gerade** ist (`0`, `2`, …).
 
 ## Nur bauen
 
