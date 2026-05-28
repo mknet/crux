@@ -1,0 +1,10 @@
+[build]
+target = "thumbv7em-none-eabihf"
+
+[target.thumbv7em-none-eabihf]
+# GNU-Linker (zuverlässiger als rust-lld auf macOS für NUCLEO-F303RE)
+linker = "bin/arm-none-eabi-gcc"
+runner = "probe-rs run --chip STM32F303RETx"
+
+[env]
+RUSTFLAGS = "-C link-arg=-Tlink.x"

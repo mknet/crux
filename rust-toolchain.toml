@@ -2,6 +2,7 @@
 channel = "stable"
 components = ["rustfmt", "rustc-dev", "rust-src"]
 targets = [
+    "thumbv7em-none-eabihf",
     "aarch64-apple-darwin",
     "aarch64-apple-ios",
     "aarch64-apple-ios-sim",

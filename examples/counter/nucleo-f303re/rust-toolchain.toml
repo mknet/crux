@@ -1,0 +1,5 @@
+# Overrides the repo-root toolchain when building this firmware (Docker / host).
+[toolchain]
+channel = "stable"
+targets = ["thumbv7em-none-eabihf"]
+profile = "minimal"

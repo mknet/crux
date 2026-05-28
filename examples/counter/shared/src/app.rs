@@ -4,18 +4,21 @@ use crux_core::{
     macros::effect,
     render::{RenderOperation, render},
 };
+#[cfg(not(feature = "embedded"))]
 use facet::Facet;
 use serde::{Deserialize, Serialize};
 
-#[derive(Facet, Serialize, Deserialize, Clone, Debug)]
-#[repr(C)]
+#[cfg_attr(not(feature = "embedded"), derive(Facet))]
+#[derive(Serialize, Deserialize, Clone, Debug)]
+#[cfg_attr(not(feature = "embedded"), repr(C))]
 pub enum Event {
     Increment,
     Decrement,
     Reset,
 }
 
-#[effect(facet_typegen)]
+#[cfg_attr(not(feature = "embedded"), effect(facet_typegen))]
+#[cfg_attr(feature = "embedded", effect)]
 #[derive(Debug)]
 pub enum Effect {
     Render(RenderOperation),
@@ -26,9 +29,14 @@ pub struct Model {
     count: isize,
 }
 
-#[derive(Facet, Serialize, Deserialize, Clone, Default)]
+#[cfg_attr(not(feature = "embedded"), derive(Facet))]
+#[derive(Serialize, Deserialize, Clone, Default)]
+#[cfg_attr(feature = "embedded", derive(Copy, PartialEq, Eq))]
 pub struct ViewModel {
+    #[cfg(not(feature = "embedded"))]
     pub count: String,
+    #[cfg(feature = "embedded")]
+    pub count: isize,
 }
 
 #[derive(Default)]
@@ -52,8 +60,17 @@ impl App for Counter {
     }
 
     fn view(&self, model: &Model) -> ViewModel {
-        ViewModel {
-            count: format!("Count is: {}", model.count),
+        #[cfg(feature = "embedded")]
+        {
+            ViewModel {
+                count: model.count,
+            }
+        }
+        #[cfg(not(feature = "embedded"))]
+        {
+            ViewModel {
+                count: format!("Count is: {}", model.count),
+            }
         }
     }
 }

@@ -1,0 +1,10 @@
+# Config für Docker-Build (Linux) – System-arm-none-eabi-gcc
+[build]
+target = "thumbv7em-none-eabihf"
+
+[target.thumbv7em-none-eabihf]
+linker = "arm-none-eabi-gcc"
+runner = "probe-rs run --chip STM32F303RETx"
+
+[env]
+RUSTFLAGS = "-C link-arg=-nostartfiles -C link-arg=-Tlink.x -C link-arg=-mfpu=fpv4-sp-d16 -C link-arg=-mfloat-abi=hard"

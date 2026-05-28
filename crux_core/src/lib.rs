@@ -208,17 +208,58 @@
 //! The [`counter` example](https://github.com/redbadger/crux/tree/master/examples/counter) shows
 //! all of this end to end, with shells written in Swift, Kotlin, TypeScript, C# and Rust.
 //!
+//! ## Embedded (`embedded` feature)
+//!
+//! For MCUs and other `no_std` targets, disable default features and enable `embedded`:
+//!
+//! ```toml
+//! crux_core = { version = "0.21", default-features = false, features = ["embedded", "crux_macros"] }
+//! ```
+//!
+//! The [`App`] trait and [`Core`] API stay the same; the runtime uses a synchronous
+//! [`Command`](embedded::Command) implementation.
 
+#![cfg_attr(feature = "embedded", no_std)]
+
+#[cfg(all(feature = "std", feature = "embedded"))]
+compile_error!(
+    "features `std` and `embedded` are mutually exclusive; use `default-features = false` when enabling `embedded`"
+);
+
+#[cfg(not(any(feature = "std", feature = "embedded")))]
+compile_error!("enable either `std` (default) or `embedded`");
+
+extern crate alloc;
+
+#[cfg(feature = "embedded")]
+pub mod embedded;
+
+#[cfg(feature = "std")]
 pub mod bridge;
+#[cfg(feature = "std")]
 pub mod capability;
+#[cfg(feature = "std")]
 pub mod command;
+#[cfg(feature = "std")]
 pub mod effects;
+#[cfg(feature = "std")]
 pub mod middleware;
+#[cfg(feature = "std")]
 pub mod operation;
-#[cfg(any(test, feature = "testing"))]
+#[cfg(all(feature = "std", any(test, feature = "testing")))]
 pub mod testing;
-#[cfg(feature = "facet_typegen")]
+#[cfg(all(feature = "std", feature = "facet_typegen"))]
 pub mod type_generation;
+
+#[cfg(feature = "embedded")]
+pub mod capability {
+    pub use crate::embedded::capability::*;
+}
+
+#[cfg(feature = "embedded")]
+pub mod render {
+    pub use crate::embedded::render::*;
+}
 
 #[doc(hidden)]
 #[macro_export]
@@ -236,26 +277,35 @@ macro_rules! __crux_core_testing_items {
     ($($tokens:tt)*) => {};
 }
 
+#[cfg(feature = "std")]
 mod capabilities;
+#[cfg(feature = "std")]
 mod core;
 
+#[cfg(feature = "std")]
 pub use capabilities::*;
+#[cfg(feature = "std")]
 pub use command::Command;
+#[cfg(feature = "std")]
 pub use core::{
     Core, Effect, EffectFFI, EffectVariant, OperationKind, Request, RequestHandle, Resolvable,
     ResolveError,
 };
+
+#[cfg(feature = "embedded")]
+pub use embedded::{Command, Core, Effect, Request, RequestHandle, Resolvable, ResolveError};
+
 #[cfg(feature = "uniffi_compat_bindgen")]
 #[deprecated(
     since = "0.19.0",
     note = "UniFFI bindgen support is deprecated; use BoltFFI package/generate commands instead"
 )]
 pub mod bindgen;
-#[cfg(feature = "default")]
+#[cfg(feature = "crux_macros")]
 pub use crux_macros as macros;
 
 /// Implement [`App`] on your type to make it into a Crux app. Use your type implementing [`App`]
-/// as the type argument to [`Core`] or [`Bridge`](crate::bridge::Bridge).
+/// as the type argument to [`Core`] or, on native/mobile, [`Bridge`](crate::bridge::Bridge).
 pub trait App {
     /// `Event`, typically an `enum`, defines the actions that can be taken to update the application state.
     type Event: Unpin + Send + 'static;

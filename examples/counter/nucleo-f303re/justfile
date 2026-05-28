@@ -1,0 +1,57 @@
+# NUCLEO-F303RE – Build & Deploy (angelehnt an mk/embedded/stm32)
+
+repo := justfile_directory() + "/../../.."
+target := "thumbv7em-none-eabihf"
+profile := "release"
+binary := "target/" + target + "/" + profile + "/nucleo-f303re"
+docker_image := "crux-nucleo-f303re-build"
+
+# Docker-Image bauen (einmalig)
+build-docker:
+    docker image inspect {{docker_image}} >/dev/null 2>&1 || docker build -t {{docker_image}} -f "{{justfile_directory()}}/Dockerfile" "{{justfile_directory()}}"
+
+# Firmware bauen (Docker auf macOS empfohlen wegen GNU-Linker)
+build: build-docker
+    #!/usr/bin/env bash
+    set -e
+    NUCLEO="{{justfile_directory()}}"
+    REPO="$(cd "{{repo}}" && pwd)"
+    WRAPPER="$NUCLEO/bin/arm-none-eabi-gcc"
+    if [ -f "$WRAPPER" ]; then
+      mv "$WRAPPER" "$WRAPPER.bak"
+      ln -s /usr/bin/arm-none-eabi-gcc "$WRAPPER"
+    fi
+    docker run --rm -v "$REPO:/repo" -w /repo/examples/counter/nucleo-f303re \
+      -e RUSTFLAGS="-C link-arg=-nostartfiles -C link-arg=-Tlink.x -C link-arg=-mfpu=fpv4-sp-d16 -C link-arg=-mfloat-abi=hard" \
+      {{docker_image}} sh -c 'rustup target add {{target}} && cargo build --{{profile}} --target {{target}} --config .cargo/config.docker'
+    EXIT=$?
+    if [ -f "$WRAPPER.bak" ]; then
+      rm -f "$WRAPPER"
+      mv "$WRAPPER.bak" "$WRAPPER"
+    fi
+    exit $EXIT
+
+# Auf Board flashen (st-flash – wie mk/embedded/stm32)
+deploy: build
+    #!/usr/bin/env bash
+    set -e
+    NUCLEO="{{justfile_directory()}}"
+    BINARY="$NUCLEO/{{binary}}"
+    BIN="$NUCLEO/target/nucleo-f303re.bin"
+    arm-none-eabi-objcopy -O binary "$BINARY" "$BIN"
+    st-flash --flash=512k --connect-under-reset --reset write "$BIN" 0x08000000
+
+# Seriell ~12s aufzeichnen → .cursor/debug-cbad1a.log (Debug-Session)
+serial-debug:
+    python3 "{{justfile_directory()}}/scripts/capture_serial_debug.py"
+
+# Seriell-Monitor (115200, ST-LINK VCP) – Port ggf. anpassen
+serial:
+    #!/usr/bin/env bash
+    PORT=$(ls /dev/tty.usbmodem* 2>/dev/null | head -1)
+    if [ -z "$PORT" ]; then
+      echo "Kein /dev/tty.usbmodem* gefunden. Board per USB verbinden."
+      exit 1
+    fi
+    echo "Öffne $PORT (115200) – Ctrl-A K zum Beenden (screen)"
+    screen "$PORT" 115200

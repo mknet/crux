@@ -1,0 +1,8 @@
+[package]
+name = "crux_core_embedded_smoke"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+crux_core = { path = "..", default-features = false, features = ["embedded"] }

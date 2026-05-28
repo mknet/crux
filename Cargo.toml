@@ -2,6 +2,7 @@
 resolver = "3"
 members = [
     "crux_core",
+    "crux_core/embedded_smoke",
     "crux_http",
     "crux_kv",
     "crux_macros",

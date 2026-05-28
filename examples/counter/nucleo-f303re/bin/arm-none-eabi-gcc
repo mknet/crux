@@ -1,0 +1,4 @@
+#!/bin/sh
+# Wrapper: Fügt -nostartfiles für Bare-Metal hinzu.
+# Muss "arm-none-eabi-gcc" im Namen haben, damit rustc gcc-Linker-Flags verwendet.
+exec /opt/homebrew/opt/arm-none-eabi-gcc/bin/arm-none-eabi-gcc -nostartfiles "$@"
