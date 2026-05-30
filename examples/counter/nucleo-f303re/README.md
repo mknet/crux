@@ -2,6 +2,8 @@
 
 Firmware für das [NUCLEO-F303RE](https://www.st.com/en/evaluation-tools/nucleo-f303re.html) mit dem gemeinsamen Crux-Counter (`shared`, Feature **`embedded`**).
 
+Architektur, Speicherstrategie, Risiken und Production-Checkliste: **[`../EMBEDDED.md`](../EMBEDDED.md)**.
+
 Build- und Deploy-Workflow ist an `mk/embedded/stm32` angelehnt (`just deploy`, Docker auf macOS, `st-flash`).
 
 ## Voraussetzungen
