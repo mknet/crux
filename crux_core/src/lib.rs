@@ -217,7 +217,7 @@
 //! ```
 //!
 //! The [`App`] trait and [`Core`] API stay the same; the runtime uses a synchronous
-//! [`Command`](embedded::Command) implementation.
+//! `Command` implementation (`core::embedded`).
 
 #![cfg_attr(feature = "embedded", no_std)]
 
@@ -231,12 +231,10 @@ compile_error!("enable either `std` (default) or `embedded`");
 
 extern crate alloc;
 
-#[cfg(feature = "embedded")]
-pub mod embedded;
-
 #[cfg(feature = "std")]
 pub mod bridge;
-#[cfg(feature = "std")]
+// `Operation` is shared by std and embedded; the typegen helpers are feature-gated
+// (and `no_std`-safe), so the module compiles unchanged on embedded targets.
 pub mod capability;
 #[cfg(feature = "std")]
 pub mod command;
@@ -252,13 +250,8 @@ pub mod testing;
 pub mod type_generation;
 
 #[cfg(feature = "embedded")]
-pub mod capability {
-    pub use crate::embedded::capability::*;
-}
-
-#[cfg(feature = "embedded")]
 pub mod render {
-    pub use crate::embedded::render::*;
+    pub use crate::core::embedded::render::*;
 }
 
 #[doc(hidden)]
@@ -279,21 +272,20 @@ macro_rules! __crux_core_testing_items {
 
 #[cfg(feature = "std")]
 mod capabilities;
-#[cfg(feature = "std")]
 mod core;
+
+// Types shared by both runtimes live in `core` and are reused by `core::embedded`.
+pub use core::{Effect, EffectVariant, OperationKind, Request, RequestHandle, Resolvable, ResolveError};
 
 #[cfg(feature = "std")]
 pub use capabilities::*;
 #[cfg(feature = "std")]
 pub use command::Command;
 #[cfg(feature = "std")]
-pub use core::{
-    Core, Effect, EffectFFI, EffectVariant, OperationKind, Request, RequestHandle, Resolvable,
-    ResolveError,
-};
+pub use core::{Core, EffectFFI};
 
 #[cfg(feature = "embedded")]
-pub use embedded::{Command, Core, Effect, Request, RequestHandle, Resolvable, ResolveError};
+pub use core::embedded::{Command, Core};
 
 #[cfg(feature = "uniffi_compat_bindgen")]
 #[deprecated(

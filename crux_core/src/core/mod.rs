@@ -2,13 +2,24 @@ mod effect;
 mod request;
 mod resolve;
 
-use std::collections::VecDeque;
-use std::sync::{Mutex, RwLock};
+// The embedded (`no_std`) runtime is a variant of `core` and reuses the shared
+// `Effect`/`Request`/`Resolvable`/`ResolveError` types defined here.
+#[cfg(feature = "embedded")]
+pub mod embedded;
 
-pub use effect::{Effect, EffectFFI};
+pub use effect::Effect;
 pub use request::Request;
 pub use resolve::{EffectVariant, OperationKind, RequestHandle, Resolvable, ResolveError};
 
+#[cfg(feature = "std")]
+pub use effect::EffectFFI;
+
+#[cfg(feature = "std")]
+use std::collections::VecDeque;
+#[cfg(feature = "std")]
+use std::sync::{Mutex, RwLock};
+
+#[cfg(feature = "std")]
 use crate::{App, Command};
 
 /// The Crux core. Create an instance of this type with your App type as the type parameter
@@ -21,6 +32,7 @@ use crate::{App, Command};
 /// in the request and the corresponding capability output type.
 // used in docs/internals/runtime.md
 // ANCHOR: core
+#[cfg(feature = "std")]
 pub struct Core<A>
 where
     A: App,
@@ -39,6 +51,7 @@ where
 }
 // ANCHOR_END: core
 
+#[cfg(feature = "std")]
 impl<A> Core<A>
 where
     A: App + Default,
@@ -62,6 +75,7 @@ where
     }
 }
 
+#[cfg(feature = "std")]
 impl<A> Core<A>
 where
     A: App,
@@ -175,6 +189,7 @@ where
     }
 }
 
+#[cfg(feature = "std")]
 impl<A> Default for Core<A>
 where
     A: App + Default,

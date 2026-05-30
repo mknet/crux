@@ -1,8 +1,8 @@
 use serde::{Deserialize, Serialize};
 
-use super::capability::Operation;
 use super::command::Command;
-use super::request::Request;
+use crate::Request;
+use crate::capability::Operation;
 
 /// Notify the shell that the UI should be redrawn.
 #[allow(clippy::unsafe_derive_deserialize)]

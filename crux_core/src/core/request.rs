@@ -1,4 +1,4 @@
-use std::fmt::{self, Debug};
+use core::fmt::{self, Debug};
 
 use crate::{
     capability::Operation,
@@ -42,23 +42,26 @@ where
         }
     }
 
+    // Used by the std `Command` builder; the embedded runtime only needs `resolves_never`.
+    #[cfg_attr(not(feature = "std"), allow(dead_code))]
     pub(crate) fn resolves_once<F>(operation: Op, resolve: F) -> Self
     where
         F: FnOnce(Op::Output) + Send + 'static,
     {
         Self {
             operation,
-            handle: RequestHandle::Once(Box::new(resolve)),
+            handle: RequestHandle::Once(alloc::boxed::Box::new(resolve)),
         }
     }
 
+    #[cfg_attr(not(feature = "std"), allow(dead_code))]
     pub(crate) fn resolves_many_times<F>(operation: Op, resolve: F) -> Self
     where
         F: Fn(Op::Output) -> Result<(), ()> + Send + 'static,
     {
         Self {
             operation,
-            handle: RequestHandle::Many(Box::new(resolve)),
+            handle: RequestHandle::Many(alloc::boxed::Box::new(resolve)),
         }
     }
 }

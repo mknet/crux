@@ -3,8 +3,7 @@ use core::cell::RefCell;
 use heapless::Vec;
 
 use super::command::{Command, QUEUE_CAPACITY};
-use super::resolve::{Resolvable, ResolveError};
-use crate::App;
+use crate::{App, Resolvable, ResolveError};
 
 /// Crux core for embedded shells (`embedded` feature).
 ///

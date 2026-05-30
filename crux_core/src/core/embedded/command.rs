@@ -1,7 +1,7 @@
 use heapless::{Deque, Vec};
 
-use super::capability::Operation;
-use super::request::Request;
+use crate::Request;
+use crate::capability::Operation;
 
 /// Maximum queued effects or follow-up events per command.
 pub const QUEUE_CAPACITY: usize = 8;
@@ -94,6 +94,7 @@ impl<Effect, Event> Command<Effect, Event> {
         self.events.pop_front()
     }
 
+    #[allow(dead_code)]
     pub(crate) fn has_pending(&self) -> bool {
         !self.effects.is_empty() || !self.events.is_empty()
     }
@@ -136,6 +137,7 @@ impl<Effect, Event> FromIterator<Command<Effect, Event>> for Command<Effect, Eve
 }
 
 /// Start a one-off notification to the shell (used by custom capabilities).
+#[allow(dead_code)]
 pub fn notify_shell<Effect, Event, Op>(operation: Op) -> Command<Effect, Event>
 where
     Op: Operation,

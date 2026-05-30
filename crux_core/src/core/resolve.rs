@@ -1,11 +1,12 @@
+#[cfg(feature = "std")]
 use facet::Facet;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
 // used in docs/internals/runtime.md
 // ANCHOR: resolve
-type ResolveOnce<Out> = Box<dyn FnOnce(Out) + Send>;
-type ResolveMany<Out> = Box<dyn Fn(Out) -> Result<(), ()> + Send>;
+type ResolveOnce<Out> = alloc::boxed::Box<dyn FnOnce(Out) + Send>;
+type ResolveMany<Out> = alloc::boxed::Box<dyn Fn(Out) -> Result<(), ()> + Send>;
 
 /// Resolve is a callback used to resolve an effect request and continue
 /// one of the capability Tasks running on the executor.
@@ -26,7 +27,8 @@ pub enum RequestHandle<Out> {
 /// `stream_from_shell` — so one such operation type can be notified in one
 /// place and streamed in another.
 #[allow(clippy::unsafe_derive_deserialize)]
-#[derive(Facet, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "std", derive(Facet))]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[repr(C)]
 pub enum OperationKind {
     /// The request will never be resolved, and nothing waits on it.
@@ -73,7 +75,7 @@ impl<Output> RequestHandle<Output> {
             Self::Many(f) => f(output).map_err(|()| ResolveError::FinishedMany),
             Self::Once(_) => {
                 // The resolve has been used, turn it into a Never
-                if let Self::Once(f) = std::mem::replace(self, Self::Never) {
+                if let Self::Once(f) = core::mem::replace(self, Self::Never) {
                     f(output);
                 }
 
@@ -97,10 +99,10 @@ pub struct EffectVariant {
     pub name: Option<&'static str>,
 }
 
-impl std::fmt::Display for EffectVariant {
+impl core::fmt::Display for EffectVariant {
     /// Renders as ``` `KvGet` (variant 1) ``` where the name is known, and
     /// `variant 1` where it is not.
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         if let Some(name) = self.name {
             write!(f, "`{name}` (variant {})", self.index)
         } else {
@@ -116,10 +118,12 @@ pub enum ResolveError {
     Never,
     #[error("Attempted to resolve a request that has concluded.")]
     FinishedMany,
+    #[cfg(feature = "std")]
     #[error("Request with id {0} not found.")]
     NotFound(u64),
     /// The id names an effect variant the effect enum does not have, so it
     /// cannot be one the bridge issued.
+    #[cfg(feature = "std")]
     #[error(
         "Request id {id:#010x} names variant {index} of `{effect}`, which has only {variants} variants."
     )]
@@ -131,6 +135,7 @@ pub enum ResolveError {
     },
     /// The id's sequence is outstanding, but it was issued for a different
     /// effect variant.
+    #[cfg(feature = "std")]
     #[error(
         "Request id {id:#010x} names {actual}, but request {sequence} was issued for {expected}."
     )]
@@ -142,6 +147,7 @@ pub enum ResolveError {
     },
     /// The id's sequence is outstanding, but it was issued as a different
     /// [`OperationKind`].
+    #[cfg(feature = "std")]
     #[error(
         "Request id {id:#010x} is marked as a {actual:?} request, but request {sequence} was issued as a {expected:?}."
     )]
