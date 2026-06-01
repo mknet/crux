@@ -6,6 +6,7 @@ members = [
     "web-dioxus",
     "web-leptos",
     "web-yew",
+    "embedded"
 ]
 resolver = "3"
 
