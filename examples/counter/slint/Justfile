@@ -1,0 +1,37 @@
+mod lib '../../../lib.just'
+
+default: dev
+
+doctor:
+    @echo '{{ style("command") }}doctor:{{ NORMAL }}'
+    @just lib::check-tool cargo "https://rustup.rs"
+
+fix:
+    @echo '{{ style("command") }}fix:{{ NORMAL }}'
+    cargo fmt
+
+check:
+    @echo '{{ style("command") }}check:{{ NORMAL }}'
+    cargo fmt -- --check
+    cargo clippy -- -D warnings
+
+build:
+    @echo '{{ style("command") }}build:{{ NORMAL }}'
+    cargo build --release
+
+run:
+    @echo '{{ style("command") }}run:{{ NORMAL }}'
+    cargo run
+
+test:
+    @echo '{{ style("command") }}test:{{ NORMAL }}'
+    @echo "  No tests configured"
+
+clean:
+    @echo '{{ style("command") }}clean:{{ NORMAL }}'
+    cargo clean
+
+dev: fix check test
+    @cargo build
+
+ci: check build test

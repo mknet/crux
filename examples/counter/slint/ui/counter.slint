@@ -1,0 +1,51 @@
+import { Button } from "std-widgets.slint";
+
+export component MainWindow inherits Window {
+    title: "Crux Counter — Slint";
+    width: 440px;
+    height: 280px;
+
+    in property <string> count-label: "Count is: 0";
+
+    callback increment();
+    callback decrement();
+    callback reset();
+
+    VerticalLayout {
+        alignment: center;
+        spacing: 16px;
+        padding: 24px;
+
+        Text {
+            text: root.count-label;
+            font-size: 22px;
+            horizontal-alignment: center;
+        }
+
+        HorizontalLayout {
+            alignment: center;
+            spacing: 12px;
+
+            Button {
+                text: "Reset";
+                clicked => {
+                    root.reset();
+                }
+            }
+
+            Button {
+                text: "Increment";
+                clicked => {
+                    root.increment();
+                }
+            }
+
+            Button {
+                text: "Decrement";
+                clicked => {
+                    root.decrement();
+                }
+            }
+        }
+    }
+}
