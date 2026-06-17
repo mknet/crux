@@ -1,0 +1,23 @@
+[package]
+name = "native-dioxus"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+publish = false
+
+[[bin]]
+name = "native-dioxus"
+path = "src/main.rs"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[dependencies]
+dioxus = { version = "0.7.3", features = ["desktop"] }
+dioxus-logger = "0.7.3"
+futures-util = "0.3.32"
+shared = { path = "../shared" }
+tracing = "0.1.44"
+
+# Own workspace root (excluded from `examples/counter` workspace).
+[workspace]

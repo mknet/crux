@@ -1,0 +1,12 @@
+[application]
+name = "native-dioxus"
+default_platform = "desktop"
+out_dir = "dist"
+asset_dir = "public"
+
+[web.app]
+title = "Crux Counter — Dioxus Desktop"
+
+[web.watcher]
+reload_html = true
+watch_path = ["src", "public"]

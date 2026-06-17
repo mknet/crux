@@ -21,6 +21,7 @@ The `shared` directory is a crate that implements the shared crux core. It conta
 - NextJS — `web-nextjs/`
 - Yew — `web-yew/`
 - Dioxus — `web-dioxus/`
+- Dioxus (native desktop) — `native-dioxus/`
 - React Router — `web-react-router/`
 - Tauri — `tauri/`
 - TUI (ratatui) — `tui/`
@@ -32,5 +33,6 @@ The `shared` directory is a crate that implements the shared crux core. It conta
   tools installed
 3. Run `just dev` to generate code and build that shell
 4. For `apple`, `android`, and `windows` shells, open the IDE (Xcode,
-  Android Studio, or Visual Studio). For `tui`, run `just run`. For others,
+  Android Studio, or Visual Studio). For `tui`, run `just run`. For `native-dioxus/`,
+  run `just serve` inside that directory (standalone `Cargo.lock`). For others,
   run `just serve` in the shell directory.
