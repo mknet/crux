@@ -7,7 +7,7 @@ application showcasing modern Rust architecture patterns.
 
 The Weather App is built using the **Crux framework**, demonstrating clean
 separation between business logic (Rust) and platform-specific UI shells
-(iOS/SwiftUI, Android/Jetpack Compose, Leptos, Next.js). This architecture
+(iOS/SwiftUI, Android/Jetpack Compose, Flutter, Leptos, Next.js). This architecture
 enables true cross-platform development while maintaining native user
 experiences.
 
@@ -16,6 +16,7 @@ graph TB
     subgraph "Shells"
         Apple[apple/<br/>SwiftUI]
         Android[Android/<br/>Jetpack Compose]
+        Flutter[flutter/<br/>Flutter]
         Leptos[web-leptos/<br/>Leptos]
         NextJS[web-nextjs/<br/>Next.js]
     end
@@ -33,6 +34,7 @@ graph TB
 
     Apple --> App
     Android --> App
+    Flutter --> App
     Leptos --> App
     NextJS --> App
     App --> Model
@@ -45,7 +47,7 @@ graph TB
     classDef external fill:#2E8B57,stroke:#006400,stroke-width:2px,color:#fff
 
     class App,Model,View,Effects rust
-    class Apple,Android,Leptos,NextJS shell
+    class Apple,Android,Flutter,Leptos,NextJS shell
     class API external
 ```
 
@@ -97,6 +99,35 @@ shared/src/
     └── secret/
         ├── mod.rs                  # SecretRequest/Response types, API_KEY_NAME constant
         └── command.rs              # fetch(), store(), delete() command builders
+```
+
+### Flutter Shell (`flutter/`)
+
+```
+flutter/
+├── Justfile                 # Build automation
+├── pubspec.yaml             # Flutter project config
+├── flutter_rust_bridge.yaml # FRB codegen config
+├── rust/                    # Rust bridge crate (wraps shared via FRB)
+│   ├── Cargo.toml
+│   └── src/
+│       └── api/core.rs      # CruxCore — thin wrapper around CoreFFI
+└── lib/
+    ├── main.dart            # App entry point
+    └── src/
+        ├── core/
+        │   ├── bincode.dart         # Bincode v1 serializer/deserializer
+        │   ├── types.dart           # Dart types matching Rust (Event, Effect, ViewModel…)
+        │   ├── core.dart            # Core class — event/effect loop
+        │   ├── http_client.dart     # HTTP effect handler (package:http)
+        │   ├── key_value_store.dart # KV effect handler (shared_preferences)
+        │   └── location_manager.dart# Location effect handler (geolocator)
+        └── ui/
+            ├── theme.dart           # Material 3 theme
+            ├── home_screen.dart     # Home screen (weather pager)
+            ├── weather_card.dart    # Weather detail card widget
+            ├── favorites_screen.dart# Favorites management
+            └── add_favorite_screen.dart # Location search
 ```
 
 ### Apple Shell (`apple/`)

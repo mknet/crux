@@ -1,0 +1,22 @@
+# Dart/Flutter
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.metadata
+*.iml
+
+# IDE
+.idea/
+*.swp
+*.swo
+.vscode/
+
+# Rust build artifacts
+rust/target/
+
+# flutter_rust_bridge writes to lib/src/rust/ — keep those files in git for the example.
+
+# macOS
+.DS_Store

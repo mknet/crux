@@ -1,0 +1,95 @@
+mod lib '../../../lib.just'
+mod wlib '../weather-lib.just'
+
+# `flutter run -d …` for the OS running `just` (not the Rust target triple).
+flutter_host_device := if os() == "macos" {
+    "macos"
+} else if os() == "linux" {
+    "linux"
+} else if os() == "windows" {
+    "windows"
+} else {
+    ""
+}
+
+default: dev
+
+# --------------------------------------------------------------------------
+# Development
+# --------------------------------------------------------------------------
+
+# checks required tools are installed
+doctor:
+    @echo '{{ style("command") }}doctor:{{ NORMAL }}'
+    @just lib::check-tool cargo "https://rustup.rs"
+    @just lib::check-tool flutter "https://docs.flutter.dev/get-started/install"
+    @just lib::check-tool dart "https://docs.flutter.dev/get-started/install"
+    @just lib::check-tool flutter_rust_bridge_codegen "cargo install flutter_rust_bridge_codegen"
+    @just wlib::check-env
+
+# generate Dart FFI bindings from the Rust API via flutter_rust_bridge
+generate:
+    @echo '{{ style("command") }}generate:{{ NORMAL }}'
+    flutter_rust_bridge_codegen generate
+
+# get Flutter dependencies
+install:
+    @echo '{{ style("command") }}install:{{ NORMAL }}'
+    flutter pub get
+
+# auto-fix formatting issues
+fix:
+    @echo '{{ style("command") }}fix:{{ NORMAL }}'
+    dart format .
+
+# validate formatting and lint
+check: install
+    @echo '{{ style("command") }}check:{{ NORMAL }}'
+    dart format --set-exit-if-changed .
+    dart analyze
+
+# build the Flutter app (generates FFI bindings first)
+build: generate install
+    @echo '{{ style("command") }}build:{{ NORMAL }}'
+    flutter build apk --debug
+
+# run tests
+test:
+    @echo '{{ style("command") }}test:{{ NORMAL }}'
+    flutter test
+
+# remove build artifacts
+clean:
+    @echo '{{ style("command") }}clean:{{ NORMAL }}'
+    flutter clean
+    cargo clean --manifest-path rust/Cargo.toml
+    rm -rf lib/src/rust
+
+# local development workflow
+dev: fix check build test
+
+# CI workflow
+ci: check build test
+
+# run on the host OS desktop target (macos / linux / windows). Override with
+# FLUTTER_DEVICE=chrome (etc.) or extra args: just run -- --release
+run *ARGS: generate install
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo '{{ style("command") }}run:{{ NORMAL }}'
+    if [ -f ../.env ]; then
+        set -a
+        # shellcheck disable=SC1091
+        . ../.env
+        set +a
+    else
+        echo "  Note: ../.env not found — export OPENWEATHER_API_KEY or create examples/weather/.env"
+    fi
+    device="${FLUTTER_DEVICE:-{{flutter_host_device}}}"
+    if [ -n "$device" ]; then
+        echo "  flutter run -d $device {{ARGS}}"
+        flutter run -d "$device" {{ARGS}}
+    else
+        echo "  Unknown OS — flutter run {{ARGS}} (pick a device if prompted)"
+        flutter run {{ARGS}}
+    fi

@@ -36,6 +36,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for a detailed breakdown.
 
 - SwiftUI (iOS/macOS) — `apple/`
 - Android/Kotlin — `android/`
+- Flutter — `flutter/`
 - Leptos — `web-leptos/`
 - Next.js — `web-nextjs/`
 
@@ -72,6 +73,22 @@ just open
 ```
 
 Build and run from Android Studio.
+
+### Flutter
+
+Generate the FFI bindings and run:
+
+```sh
+cd flutter
+just generate
+just run
+```
+
+`just run` targets the **host desktop** (`-d macos`, `-d linux`, or `-d windows`
+depending on your OS). Use another device with `FLUTTER_DEVICE=chrome just run`
+or pass extra Flutter flags after `--`, e.g. `just run -- --release`.
+
+See `flutter/Justfile` for all available recipes.
 
 ### Apple (iOS/macOS)
 

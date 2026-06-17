@@ -1,5 +1,8 @@
 [workspace]
 members = ["shared", "web-leptos"]
+# `flutter/rust` (shared_flutter) is built by Flutter / flutter_rust_bridge, not the nested
+# weather workspace — exclude it so `cargo expand` and `cargo build` work from that crate.
+exclude = ["flutter/rust"]
 resolver = "3"
 
 [workspace.package]
